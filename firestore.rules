@@ -1,0 +1,287 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Global Helpers ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidTimestamp(ts) {
+      return ts is timestamp && ts <= request.time;
+    }
+
+    function isValidPosition(pos) {
+      return pos in ['GK', 'DEF', 'MID', 'FWD'];
+    }
+
+    function isValidCareer(data) {
+      return data.clubId is string && data.clubId.size() >= 1 && data.clubId.size() <= 64 &&
+             data.clubName is string && data.clubName.size() >= 2 && data.clubName.size() <= 60 &&
+             data.clubShort is string && data.clubShort.size() >= 2 && data.clubShort.size() <= 5 &&
+             data.clubColorHex is string && data.clubColorHex.size() >= 4 && data.clubColorHex.size() <= 10 &&
+             data.managerName is string && data.managerName.size() >= 1 && data.managerName.size() <= 40 &&
+             data.season is int && data.season >= 1 && data.season <= 500 &&
+             data.currentMatchday is int && data.currentMatchday >= 1 && data.currentMatchday <= 40 &&
+             data.totalMatchdays is int && data.totalMatchdays >= 1 && data.totalMatchdays <= 40 &&
+             data.budgetM is number && data.budgetM >= 0 && data.budgetM <= 5000 &&
+             data.reputation is int && data.reputation >= 0 && data.reputation <= 100 &&
+             data.formation in ['4-3-3', '4-4-2', '4-2-3-1', '3-5-2', '5-3-2'] &&
+             data.mentality in ['DEFENSIVE', 'BALANCED', 'ATTACKING', 'ALL_OUT'] &&
+             data.pressing in ['LOW', 'MEDIUM', 'HIGH'] &&
+             data.passingStyle in ['SHORT', 'MIXED', 'DIRECT'] &&
+             data.seasonStatus in ['ACTIVE', 'FINISHED'] &&
+             data.lastTrainingMatchday is int && data.lastTrainingMatchday >= 0 && data.lastTrainingMatchday <= 40 &&
+             data.trophies is int && data.trophies >= 0 && data.trophies <= 500 &&
+             data.winsTotal is int && data.winsTotal >= 0 && data.winsTotal <= 50000 &&
+             data.drawsTotal is int && data.drawsTotal >= 0 && data.drawsTotal <= 50000 &&
+             data.lossesTotal is int && data.lossesTotal >= 0 && data.lossesTotal <= 50000;
+    }
+
+    function isValidSquadPlayer(data) {
+      return data.name is string && data.name.size() >= 1 && data.name.size() <= 60 &&
+             isValidPosition(data.position) &&
+             data.overall is int && data.overall >= 40 && data.overall <= 99 &&
+             data.pace is int && data.pace >= 30 && data.pace <= 99 &&
+             data.shooting is int && data.shooting >= 30 && data.shooting <= 99 &&
+             data.passing is int && data.passing >= 30 && data.passing <= 99 &&
+             data.defending is int && data.defending >= 30 && data.defending <= 99 &&
+             data.stamina is int && data.stamina >= 0 && data.stamina <= 100 &&
+             data.morale is int && data.morale >= 0 && data.morale <= 100 &&
+             data.age is int && data.age >= 16 && data.age <= 45 &&
+             data.marketValueM is number && data.marketValueM >= 0 && data.marketValueM <= 500 &&
+             data.wageK is int && data.wageK >= 0 && data.wageK <= 5000 &&
+             data.starter is bool &&
+             data.captain is bool &&
+             data.injuredMatches is int && data.injuredMatches >= 0 && data.injuredMatches <= 30 &&
+             data.goals is int && data.goals >= 0 && data.goals <= 500 &&
+             data.assists is int && data.assists >= 0 && data.assists <= 500 &&
+             data.yellowCards is int && data.yellowCards >= 0 && data.yellowCards <= 100 &&
+             data.apps is int && data.apps >= 0 && data.apps <= 500 &&
+             data.jerseyNumber is int && data.jerseyNumber >= 1 && data.jerseyNumber <= 99 &&
+             data.pitchSlot is int && data.pitchSlot >= -1 && data.pitchSlot <= 10;
+    }
+
+    function isValidStanding(data) {
+      return data.clubName is string && data.clubName.size() >= 2 && data.clubName.size() <= 60 &&
+             data.shortName is string && data.shortName.size() >= 2 && data.shortName.size() <= 5 &&
+             data.colorHex is string && data.colorHex.size() >= 4 && data.colorHex.size() <= 10 &&
+             data.strength is int && data.strength >= 40 && data.strength <= 99 &&
+             data.played is int && data.played >= 0 && data.played <= 40 &&
+             data.won is int && data.won >= 0 && data.won <= 40 &&
+             data.drawn is int && data.drawn >= 0 && data.drawn <= 40 &&
+             data.lost is int && data.lost >= 0 && data.lost <= 40 &&
+             data.goalsFor is int && data.goalsFor >= 0 && data.goalsFor <= 300 &&
+             data.goalsAgainst is int && data.goalsAgainst >= 0 && data.goalsAgainst <= 300 &&
+             data.points is int && data.points >= 0 && data.points <= 120 &&
+             data.userClub is bool;
+    }
+
+    function isValidMatchRecord(data) {
+      return data.season is int && data.season >= 1 && data.season <= 500 &&
+             data.matchday is int && data.matchday >= 1 && data.matchday <= 40 &&
+             data.homeClubId is string && data.homeClubId.size() >= 1 && data.homeClubId.size() <= 64 &&
+             data.homeName is string && data.homeName.size() >= 2 && data.homeName.size() <= 60 &&
+             data.awayClubId is string && data.awayClubId.size() >= 1 && data.awayClubId.size() <= 64 &&
+             data.awayName is string && data.awayName.size() >= 2 && data.awayName.size() <= 60 &&
+             data.homeGoals is int && data.homeGoals >= 0 && data.homeGoals <= 30 &&
+             data.awayGoals is int && data.awayGoals >= 0 && data.awayGoals <= 30 &&
+             data.possessionHome is int && data.possessionHome >= 0 && data.possessionHome <= 100 &&
+             data.shotsHome is int && data.shotsHome >= 0 && data.shotsHome <= 60 &&
+             data.shotsAway is int && data.shotsAway >= 0 && data.shotsAway <= 60 &&
+             data.manOfTheMatch is string && data.manOfTheMatch.size() >= 1 && data.manOfTheMatch.size() <= 60 &&
+             data.events is list && data.events.size() <= 30 &&
+             (data.events.size() == 0 || data.events[0] is string);
+    }
+
+    function isValidTransferTarget(data) {
+      return data.name is string && data.name.size() >= 1 && data.name.size() <= 60 &&
+             data.clubOrigin is string && data.clubOrigin.size() >= 1 && data.clubOrigin.size() <= 60 &&
+             isValidPosition(data.position) &&
+             data.overall is int && data.overall >= 40 && data.overall <= 99 &&
+             data.pace is int && data.pace >= 30 && data.pace <= 99 &&
+             data.shooting is int && data.shooting >= 30 && data.shooting <= 99 &&
+             data.passing is int && data.passing >= 30 && data.passing <= 99 &&
+             data.defending is int && data.defending >= 30 && data.defending <= 99 &&
+             data.age is int && data.age >= 16 && data.age <= 45 &&
+             data.askingPriceM is number && data.askingPriceM >= 0 && data.askingPriceM <= 500 &&
+             data.wageK is int && data.wageK >= 0 && data.wageK <= 5000 &&
+             data.sold is bool;
+    }
+
+    // --- User-Scoped Careers ---
+    match /users/{userId}/careers/{careerId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(careerId);
+      allow create: if isOwner(userId) && isValidId(careerId) &&
+                       incoming().keys().hasAll([
+                         'clubId', 'clubName', 'clubShort', 'clubColorHex', 'managerName',
+                         'season', 'currentMatchday', 'totalMatchdays', 'budgetM', 'reputation',
+                         'formation', 'mentality', 'pressing', 'passingStyle', 'seasonStatus',
+                         'lastTrainingMatchday', 'trophies', 'winsTotal', 'drawsTotal', 'lossesTotal',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'clubId', 'clubName', 'clubShort', 'clubColorHex', 'managerName',
+                         'season', 'currentMatchday', 'totalMatchdays', 'budgetM', 'reputation',
+                         'formation', 'mentality', 'pressing', 'passingStyle', 'seasonStatus',
+                         'lastTrainingMatchday', 'trophies', 'winsTotal', 'drawsTotal', 'lossesTotal',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidTimestamp(incoming().createdAt) &&
+                       isValidTimestamp(incoming().updatedAt) &&
+                       isValidCareer(incoming());
+
+      allow update: if isOwner(userId) && isValidId(careerId) &&
+                       isValidCareer(incoming()) &&
+                       incoming().createdAt == existing().createdAt &&
+                       isValidTimestamp(incoming().updatedAt) &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'managerName', 'season', 'currentMatchday', 'budgetM', 'reputation',
+                         'formation', 'mentality', 'pressing', 'passingStyle', 'seasonStatus',
+                         'lastTrainingMatchday', 'trophies', 'winsTotal', 'drawsTotal', 'lossesTotal',
+                         'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && isValidId(careerId);
+
+      // --- Squad Players Subcollection ---
+      match /players/{playerId} {
+        allow list: if isOwner(userId);
+        allow get: if isOwner(userId) && isValidId(playerId);
+        allow create: if isOwner(userId) && isValidId(careerId) && isValidId(playerId) &&
+                         incoming().keys().hasAll([
+                           'name', 'position', 'overall', 'pace', 'shooting', 'passing', 'defending',
+                           'stamina', 'morale', 'age', 'marketValueM', 'wageK', 'starter', 'captain',
+                           'injuredMatches', 'goals', 'assists', 'yellowCards', 'apps', 'jerseyNumber',
+                           'pitchSlot', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'name', 'position', 'overall', 'pace', 'shooting', 'passing', 'defending',
+                           'stamina', 'morale', 'age', 'marketValueM', 'wageK', 'starter', 'captain',
+                           'injuredMatches', 'goals', 'assists', 'yellowCards', 'apps', 'jerseyNumber',
+                           'pitchSlot', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidTimestamp(incoming().createdAt) &&
+                         isValidTimestamp(incoming().updatedAt) &&
+                         isValidSquadPlayer(incoming());
+
+        allow update: if isOwner(userId) && isValidId(careerId) && isValidId(playerId) &&
+                         isValidSquadPlayer(incoming()) &&
+                         incoming().createdAt == existing().createdAt &&
+                         isValidTimestamp(incoming().updatedAt) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'overall', 'pace', 'shooting', 'passing', 'defending',
+                           'stamina', 'morale', 'age', 'marketValueM', 'wageK',
+                           'starter', 'captain', 'injuredMatches', 'goals', 'assists',
+                           'yellowCards', 'apps', 'jerseyNumber', 'pitchSlot', 'updatedAt'
+                         ]);
+
+        allow delete: if isOwner(userId) && isValidId(careerId) && isValidId(playerId);
+      }
+
+      // --- Standings Subcollection ---
+      match /standings/{clubId} {
+        allow list: if isOwner(userId);
+        allow get: if isOwner(userId) && isValidId(clubId);
+        allow create: if isOwner(userId) && isValidId(careerId) && isValidId(clubId) &&
+                         incoming().keys().hasAll([
+                           'clubName', 'shortName', 'colorHex', 'strength', 'played', 'won',
+                           'drawn', 'lost', 'goalsFor', 'goalsAgainst', 'points', 'userClub',
+                           'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'clubName', 'shortName', 'colorHex', 'strength', 'played', 'won',
+                           'drawn', 'lost', 'goalsFor', 'goalsAgainst', 'points', 'userClub',
+                           'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidTimestamp(incoming().createdAt) &&
+                         isValidTimestamp(incoming().updatedAt) &&
+                         isValidStanding(incoming());
+
+        allow update: if isOwner(userId) && isValidId(careerId) && isValidId(clubId) &&
+                         isValidStanding(incoming()) &&
+                         incoming().createdAt == existing().createdAt &&
+                         isValidTimestamp(incoming().updatedAt) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'strength', 'played', 'won', 'drawn', 'lost',
+                           'goalsFor', 'goalsAgainst', 'points', 'updatedAt'
+                         ]);
+
+        allow delete: if isOwner(userId) && isValidId(careerId) && isValidId(clubId);
+      }
+
+      // --- Matches Subcollection ---
+      match /matches/{matchId} {
+        allow list: if isOwner(userId);
+        allow get: if isOwner(userId) && isValidId(matchId);
+        allow create: if isOwner(userId) && isValidId(careerId) && isValidId(matchId) &&
+                         incoming().keys().hasAll([
+                           'season', 'matchday', 'homeClubId', 'homeName', 'awayClubId', 'awayName',
+                           'homeGoals', 'awayGoals', 'possessionHome', 'shotsHome', 'shotsAway',
+                           'manOfTheMatch', 'events', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'season', 'matchday', 'homeClubId', 'homeName', 'awayClubId', 'awayName',
+                           'homeGoals', 'awayGoals', 'possessionHome', 'shotsHome', 'shotsAway',
+                           'manOfTheMatch', 'events', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidTimestamp(incoming().createdAt) &&
+                         isValidTimestamp(incoming().updatedAt) &&
+                         isValidMatchRecord(incoming());
+
+        allow update: if false; // Match records are immutable historical logs
+        allow delete: if isOwner(userId) && isValidId(careerId) && isValidId(matchId);
+      }
+
+      // --- Transfer Market Subcollection ---
+      match /transfers/{playerId} {
+        allow list: if isOwner(userId);
+        allow get: if isOwner(userId) && isValidId(playerId);
+        allow create: if isOwner(userId) && isValidId(careerId) && isValidId(playerId) &&
+                         incoming().keys().hasAll([
+                           'name', 'clubOrigin', 'position', 'overall', 'pace', 'shooting',
+                           'passing', 'defending', 'age', 'askingPriceM', 'wageK', 'sold',
+                           'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'name', 'clubOrigin', 'position', 'overall', 'pace', 'shooting',
+                           'passing', 'defending', 'age', 'askingPriceM', 'wageK', 'sold',
+                           'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidTimestamp(incoming().createdAt) &&
+                         isValidTimestamp(incoming().updatedAt) &&
+                         isValidTransferTarget(incoming());
+
+        allow update: if isOwner(userId) && isValidId(careerId) && isValidId(playerId) &&
+                         isValidTransferTarget(incoming()) &&
+                         incoming().createdAt == existing().createdAt &&
+                         isValidTimestamp(incoming().updatedAt) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['sold', 'updatedAt']);
+
+        allow delete: if isOwner(userId) && isValidId(careerId) && isValidId(playerId);
+      }
+    }
+  }
+}

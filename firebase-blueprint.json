@@ -1,0 +1,177 @@
+{
+  "entities": {
+    "Career": {
+      "title": "Career",
+      "description": "Active football manager career profile, club identity, budget, tactical setup, and season progression.",
+      "type": "object",
+      "properties": {
+        "clubId": { "type": "string", "description": "Unique identifier for the managed club" },
+        "clubName": { "type": "string", "description": "Display name of the managed club" },
+        "clubShort": { "type": "string", "description": "Short 3-letter club code" },
+        "clubColorHex": { "type": "string", "description": "Primary club color hex" },
+        "managerName": { "type": "string", "description": "Manager display name" },
+        "season": { "type": "integer", "description": "Current season number starting at 1" },
+        "currentMatchday": { "type": "integer", "description": "Next matchday to be played" },
+        "totalMatchdays": { "type": "integer", "description": "Total matchdays per season" },
+        "budgetM": { "type": "number", "description": "Transfer budget in millions of euros" },
+        "reputation": { "type": "integer", "description": "Club reputation rating (1-100)" },
+        "formation": { "type": "string", "enum": ["4-3-3", "4-4-2", "4-2-3-1", "3-5-2", "5-3-2"] },
+        "mentality": { "type": "string", "enum": ["DEFENSIVE", "BALANCED", "ATTACKING", "ALL_OUT"] },
+        "pressing": { "type": "string", "enum": ["LOW", "MEDIUM", "HIGH"] },
+        "passingStyle": { "type": "string", "enum": ["SHORT", "MIXED", "DIRECT"] },
+        "seasonStatus": { "type": "string", "enum": ["ACTIVE", "FINISHED"] },
+        "lastTrainingMatchday": { "type": "integer", "description": "Last matchday on which team training was completed" },
+        "trophies": { "type": "integer", "description": "Total league titles won" },
+        "winsTotal": { "type": "integer", "description": "Career total wins" },
+        "drawsTotal": { "type": "integer", "description": "Career total draws" },
+        "lossesTotal": { "type": "integer", "description": "Career total losses" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp written with FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp written with FieldValue.serverTimestamp()" }
+      },
+      "required": [
+        "clubId", "clubName", "clubShort", "clubColorHex", "managerName",
+        "season", "currentMatchday", "totalMatchdays", "budgetM", "reputation",
+        "formation", "mentality", "pressing", "passingStyle", "seasonStatus",
+        "lastTrainingMatchday", "trophies", "winsTotal", "drawsTotal", "lossesTotal",
+        "createdAt", "updatedAt"
+      ]
+    },
+    "SquadPlayer": {
+      "title": "SquadPlayer",
+      "description": "Individual player belonging to the user's club squad.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "position": { "type": "string", "enum": ["GK", "DEF", "MID", "FWD"] },
+        "overall": { "type": "integer" },
+        "pace": { "type": "integer" },
+        "shooting": { "type": "integer" },
+        "passing": { "type": "integer" },
+        "defending": { "type": "integer" },
+        "stamina": { "type": "integer" },
+        "morale": { "type": "integer" },
+        "age": { "type": "integer" },
+        "marketValueM": { "type": "number" },
+        "wageK": { "type": "integer" },
+        "starter": { "type": "boolean" },
+        "captain": { "type": "boolean" },
+        "injuredMatches": { "type": "integer" },
+        "goals": { "type": "integer" },
+        "assists": { "type": "integer" },
+        "yellowCards": { "type": "integer" },
+        "apps": { "type": "integer" },
+        "jerseyNumber": { "type": "integer" },
+        "pitchSlot": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp written with FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp written with FieldValue.serverTimestamp()" }
+      },
+      "required": [
+        "name", "position", "overall", "pace", "shooting", "passing", "defending",
+        "stamina", "morale", "age", "marketValueM", "wageK", "starter", "captain",
+        "injuredMatches", "goals", "assists", "yellowCards", "apps", "jerseyNumber",
+        "pitchSlot", "createdAt", "updatedAt"
+      ]
+    },
+    "Standing": {
+      "title": "Standing",
+      "description": "League table row for each club in the 10-club league.",
+      "type": "object",
+      "properties": {
+        "clubName": { "type": "string" },
+        "shortName": { "type": "string" },
+        "colorHex": { "type": "string" },
+        "strength": { "type": "integer" },
+        "played": { "type": "integer" },
+        "won": { "type": "integer" },
+        "drawn": { "type": "integer" },
+        "lost": { "type": "integer" },
+        "goalsFor": { "type": "integer" },
+        "goalsAgainst": { "type": "integer" },
+        "points": { "type": "integer" },
+        "userClub": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp written with FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp written with FieldValue.serverTimestamp()" }
+      },
+      "required": [
+        "clubName", "shortName", "colorHex", "strength", "played", "won",
+        "drawn", "lost", "goalsFor", "goalsAgainst", "points", "userClub",
+        "createdAt", "updatedAt"
+      ]
+    },
+    "MatchRecord": {
+      "title": "MatchRecord",
+      "description": "Completed match record with statistics and key commentary events.",
+      "type": "object",
+      "properties": {
+        "season": { "type": "integer" },
+        "matchday": { "type": "integer" },
+        "homeClubId": { "type": "string" },
+        "homeName": { "type": "string" },
+        "awayClubId": { "type": "string" },
+        "awayName": { "type": "string" },
+        "homeGoals": { "type": "integer" },
+        "awayGoals": { "type": "integer" },
+        "possessionHome": { "type": "integer" },
+        "shotsHome": { "type": "integer" },
+        "shotsAway": { "type": "integer" },
+        "manOfTheMatch": { "type": "string" },
+        "events": { "type": "array", "description": "Key match events list (max 30 strings)" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp written with FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp written with FieldValue.serverTimestamp()" }
+      },
+      "required": [
+        "season", "matchday", "homeClubId", "homeName", "awayClubId", "awayName",
+        "homeGoals", "awayGoals", "possessionHome", "shotsHome", "shotsAway",
+        "manOfTheMatch", "events", "createdAt", "updatedAt"
+      ]
+    },
+    "TransferTarget": {
+      "title": "TransferTarget",
+      "description": "Scouted transfer market player available for recruitment.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "clubOrigin": { "type": "string" },
+        "position": { "type": "string", "enum": ["GK", "DEF", "MID", "FWD"] },
+        "overall": { "type": "integer" },
+        "pace": { "type": "integer" },
+        "shooting": { "type": "integer" },
+        "passing": { "type": "integer" },
+        "defending": { "type": "integer" },
+        "age": { "type": "integer" },
+        "askingPriceM": { "type": "number" },
+        "wageK": { "type": "integer" },
+        "sold": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp written with FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp written with FieldValue.serverTimestamp()" }
+      },
+      "required": [
+        "name", "clubOrigin", "position", "overall", "pace", "shooting",
+        "passing", "defending", "age", "askingPriceM", "wageK", "sold",
+        "createdAt", "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/careers/{careerId}": {
+      "schema": { "$ref": "#/entities/Career" },
+      "description": "User-isolated football manager career document."
+    },
+    "/users/{userId}/careers/{careerId}/players/{playerId}": {
+      "schema": { "$ref": "#/entities/SquadPlayer" },
+      "description": "Club squad players under the career."
+    },
+    "/users/{userId}/careers/{careerId}/standings/{clubId}": {
+      "schema": { "$ref": "#/entities/Standing" },
+      "description": "League standings rows for the current season."
+    },
+    "/users/{userId}/careers/{careerId}/matches/{matchId}": {
+      "schema": { "$ref": "#/entities/MatchRecord" },
+      "description": "History of played fixtures."
+    },
+    "/users/{userId}/careers/{careerId}/transfers/{playerId}": {
+      "schema": { "$ref": "#/entities/TransferTarget" },
+      "description": "Scouted transfer market targets."
+    }
+  }
+}

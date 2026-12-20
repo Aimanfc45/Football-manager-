@@ -1,0 +1,6 @@
+{
+  "name": "Taktik XI",
+  "description": "Game manajer sepak bola: atur skuad, racik taktik, kelola transfer, dan pimpin klub meraih gelar juara dengan simulasi pertandingan langsung.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
